@@ -21,6 +21,10 @@ const productSchema = new mongoose.Schema({
         required: [true, 'Price is required'],
         min: [0, 'Price cannot be negative'],
     },
+    quantity:{
+        type: Number,
+        required:[true, 'Product quantity is required']
+    },
     reference: {
         type: String,
         required: [true, 'Reference is required'],

@@ -5,7 +5,7 @@ const {customAlphabet} = require('nanoid');
 // Access all products
 router.get('/', async (req, res) => {
     try {
-        const products = await Products.find({});
+        const products = await Products.find({}).sort({createdAt:1});
         if(!products || products.length === 0){
             return res.status(404).json({Message:'No products available'});
         }else{
@@ -26,9 +26,9 @@ router.post('/add', async (req, res) => {
         const alphabet = 'ABCDEFGHIJKLMNPQRSTUVWXYZ023456789';
         const generateReference = customAlphabet(alphabet, 15);
         const reference = generateReference();
-        const { name, category, price } = req.body;
+        const { name, category, price, quantity } = req.body;
 
-        const new_product = await new Products({name, category, price, reference});
+        const new_product = await new Products({name, category, price, quantity, reference});
         await new_product.save();
         res.status(201).json({
             Message:'New Product Added', 
@@ -66,6 +66,27 @@ router.put('/update/:reference', async(req, res)=>{
         }
     } catch (error) {
         res.status(500).json({ message: error.message });
+    }
+});
+
+// search product by category
+router.get("/category/:category", async (req, res)=>{
+    try {
+        const category = req.params.category.trim();
+        const category_products = await Products.find({category:{$regex: new RegExp("^" + category + "$","i")}});
+        if(category_products.length === 0){
+            res.status(404).json({
+                Message:'Category not found or there no items in that category'
+            })
+        }else{
+            res.status(200).json({
+                Message:'Category Found',
+                category,
+                products:category_products
+            })
+        }
+    } catch (error) {
+        res.status(500).json({Error:error.message})
     }
 });
 
