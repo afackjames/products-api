@@ -1,8 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const app = express();
-const productRoutes = require("./routes/routes")
-
+const ejs = require('ejs');
 const port = process.env.PORT || 3000;
 
 const mongoose = require('mongoose');
@@ -14,8 +13,13 @@ mongoose.connect(process.env.DBURI).then(()=>{
     });
 }).catch(err=>console.log(err.message));
 
+app.use(express.static(require('path').join(__dirname, 'public')));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// set a view engine
+app.set("view engine", "ejs");
+app.set("views", require('path').join(__dirname, "views"));
+
 // routes
-app.use("/products", productRoutes);
+app.use("/products", require('./routes/router'));

@@ -9,9 +9,11 @@ router.get('/', async (req, res) => {
         if(!products || products.length === 0){
             return res.status(404).json({Message:'No products available'});
         }else{
-            res.status(200).json({
-                Message:'Available Products:',
-                 products
+            const categories = [...new Set(products.map(p => p.category))];
+            res.status(200).render('index', {
+                title:'Food Home',
+                 products,
+                 categories
                 });
         }             
     } catch (error) {
@@ -73,20 +75,24 @@ router.put('/update/:reference', async(req, res)=>{
 router.get("/category/:category", async (req, res)=>{
     try {
         const category = req.params.category.trim();
-        const category_products = await Products.find({category:{$regex: new RegExp("^" + category + "$","i")}});
-        if(category_products.length === 0){
-            res.status(404).json({
-                Message:'Category not found or there no items in that category'
-            })
-        }else{
-            res.status(200).json({
-                Message:'Category Found',
-                category,
-                products:category_products
-            })
-        }
+        const products = await Products.find({category:{$regex: new RegExp("^" + category + "$","i")}});
+        // if(products.length === 0){
+        //      return res.render("partials/alerts", {
+        //         type: "warning",
+        //         message: "No products found in this category."
+        //     });
+        // }else{
+        //      res.render("partials/product_list", { products });
+        // }
+        res.status(200).render('partials/product_list',{
+            products,
+            category
+        });
     } catch (error) {
-        res.status(500).json({Error:error.message})
+        return res.render("partials/alerts", {
+            type: "danger",
+            message: "Server error: " + err.message
+        });
     }
 });
 

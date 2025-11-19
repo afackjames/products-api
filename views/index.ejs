@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<div class="container-fluid">
+    <div class="row justify-content-center my-5">
+        <div class="col-md-8 text-center">
+            <h1>Welcome to <%= title || "Our Website" %></h1>
+            <p class="lead">This is the home page. Explore our products and services.</p>
+            <a href="/products" class="btn btn-primary btn-lg">View Products</a>
+        </div>
+    </div>
+    <hr>
+    <div class="row my-4 py-4">
+        <div class="col-md-4 sidebar">
+            <!-- <p class="text-lead text-md-center">Food Categories</p> -->
+            <ul class="list-group text-sm-start mb-3">
+                <% categories.forEach(category => { %>
+                    <li class="list-group-item list-group-item-action" 
+                    style="cursor: pointer;"
+                    hx-get="/products/category/<%= category %>"
+                    hx-target="#results"
+                    hx-swap="innerHTML"><%= category %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <div class="col-md-8">
+            <div class="row" id="results">
+                <% products.forEach(product => { %>
+                    <div class="col-md-3">
+                        <div class="card mb-3">
+                            <p class="card-header text-center"><%= product.name %></p>
+                            <div class="card-body text-center">
+                                <p>Price: MK <%= product.price %></p>
+                                <h6 class="card-subtitle text-muted">Stock: <%= product.quantity %> </h6>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary w-100 mx-auto">Buy</button>
+                            </div>
+                        </div>
+                    </div>               
+                <% }) %>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('partials/footer') %>
